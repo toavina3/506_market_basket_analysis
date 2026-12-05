@@ -38,7 +38,7 @@ if not rules.empty:
         size="lift",
         hover_data=["Antecedent", "Consequent", "lift"],
         title="Support vs. Confidence",
-        size_max=20
+        size_max=15
     )
     st.plotly_chart(fig, use_container_width=True)
 
