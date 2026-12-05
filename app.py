@@ -6,42 +6,45 @@ from mlxtend.frequent_patterns import apriori, association_rules
 
 st.set_page_config(page_title="Market Basket Analysis", layout="wide")
 st.title("Market Basket Analysis")
-st.caption("Explore associations between menu items")
 
 @st.cache_data
 def load_rules():
     df2 = pd.read_csv("cleaned_transactions.csv")
-    df2["items"] = df2["items"].apply(ast.literal_eval)
-
-    transactions = df2["items"].tolist()
+    transactions = df2["items"].apply(ast.literal_eval).tolist()
     te = TransactionEncoder()
-    basket = pd.DataFrame(te.fit(transactions).transform(transactions),
-                          columns=te.columns_)
-
+    basket = pd.DataFrame(te.fit(transactions).transform(transactions), columns=te.columns_)
     itemsets = apriori(basket, min_support=50 / len(df2), use_colnames=True)
     rules = association_rules(itemsets, metric="confidence", min_threshold=0.3)
-    return rules, sorted(te.columns_), len(df2)
+    antecedents = sorted(set().union(*rules["antecedents"])) if not rules.empty else []
+    consequents = sorted(set().union(*rules["consequents"])) if not rules.empty else []
+    return rules, antecedents, consequents, len(df2)
 
-rules, items, n = load_rules()
-st.write(f"**Valid transactions:** {n:,}  |  **Association rules:** {len(rules):,}")
+rules, antecedent_items, consequent_items, n = load_rules()
+st.write(f"**Transactions:** {n:,} | **Association rules:** {len(rules):,}")
 
-selected = st.multiselect("Select antecedent item(s)", items)
+col1, col2 = st.columns(2)
+with col1:
+    selected_a = st.multiselect("Choose antecedent item(s)", antecedent_items)
+with col2:
+    selected_c = st.multiselect("Choose consequent item(s)", consequent_items)
 
-if selected:
-    result = rules[rules["antecedents"] == frozenset(selected)].copy()
+result = rules.copy()
+if selected_a:
+    result = result[result["antecedents"] == frozenset(selected_a)]
+if selected_c:
+    result = result[result["consequents"] == frozenset(selected_c)]
+
+if selected_a or selected_c:
     if result.empty:
-        st.info("No association rules found for this antecedent combination.")
+        st.info("No rules match this selection.")
     else:
-        result["Antecedent"] = result["antecedents"].apply(lambda x: ", ".join(sorted(x)))
-        result["Consequent"] = result["consequents"].apply(lambda x: ", ".join(sorted(x)))
-        result = result[["Antecedent", "Consequent", "support", "confidence", "lift"]]
+        result = result.assign(
+            Antecedent=result["antecedents"].apply(lambda x: ", ".join(sorted(x))),
+            Consequent=result["consequents"].apply(lambda x: ", ".join(sorted(x)))
+        )[["Antecedent", "Consequent", "support", "confidence", "lift"]]
         result = result.sort_values("lift", ascending=False)
         result[["support", "confidence"]] *= 100
-        result = result.rename(columns={
-            "support": "Support (%)",
-            "confidence": "Confidence (%)",
-            "lift": "Lift"
-        })
+        result = result.rename(columns={"support": "Support (%)", "confidence": "Confidence (%)"})
         st.dataframe(result, use_container_width=True, hide_index=True)
 else:
-    st.info("Select one or more items above to see their associated consequents.")
+    st.info("Select antecedent item(s) to find consequents, or consequent item(s) to find antecedents.")
