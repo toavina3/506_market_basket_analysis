@@ -77,13 +77,11 @@ if not rules.empty:
         size="lift",
         hover_data=["Antecedent", "Consequent", "lift"],
         title="Support vs. Confidence",
-        size_max=15,
-        labels={"lift": "Lift"}
-        fig.update_layout(showlegend=True)
+        size_max=15
     )
-    
 
     st.plotly_chart(fig, use_container_width=True)
+    st.caption("Bubble size represents Lift: larger bubbles indicate stronger associations.")
 
     st.write(f"**Rules displayed:** {len(plot_data):,}")
 
