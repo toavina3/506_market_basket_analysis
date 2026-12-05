@@ -1,3 +1,4 @@
+
 import ast
 import pandas as pd
 import streamlit as st
@@ -31,16 +32,60 @@ if not rules.empty:
     plot_data["Support (%)"] = plot_data["support"] * 100
     plot_data["Confidence (%)"] = plot_data["confidence"] * 100
 
+    # Filters
+    st.subheader("Filter Association Rules")
+
+    col1, col2, col3 = st.columns(3)
+
+    with col1:
+        support_range = st.slider(
+            "Support (%)",
+            float(plot_data["Support (%)"].min()),
+            float(plot_data["Support (%)"].max()),
+            (float(plot_data["Support (%)"].min()),
+             float(plot_data["Support (%)"].max()))
+        )
+
+    with col2:
+        confidence_range = st.slider(
+            "Confidence (%)",
+            float(plot_data["Confidence (%)"].min()),
+            float(plot_data["Confidence (%)"].max()),
+            (float(plot_data["Confidence (%)"].min()),
+             float(plot_data["Confidence (%)"].max()))
+        )
+
+    with col3:
+        lift_range = st.slider(
+            "Lift",
+            float(plot_data["lift"].min()),
+            float(plot_data["lift"].max()),
+            (float(plot_data["lift"].min()),
+             float(plot_data["lift"].max()))
+        )
+
+    plot_data = plot_data[
+        (plot_data["Support (%)"].between(*support_range)) &
+        (plot_data["Confidence (%)"].between(*confidence_range)) &
+        (plot_data["lift"].between(*lift_range))
+    ]
+
     fig = px.scatter(
         plot_data,
         x="Support (%)",
         y="Confidence (%)",
         size="lift",
+        color="lift",
+        color_continuous_scale="Viridis",
         hover_data=["Antecedent", "Consequent", "lift"],
         title="Support vs. Confidence",
-        size_max=15
+        size_max=15,
+        labels={"lift": "Lift"}
     )
+
     st.plotly_chart(fig, use_container_width=True)
+
+    st.write(f"**Rules displayed:** {len(plot_data):,}")
 
 col1, col2 = st.columns(2)
 with col1:
