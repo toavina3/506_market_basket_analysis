@@ -1,4 +1,3 @@
-
 import ast
 import pandas as pd
 import streamlit as st
@@ -39,7 +38,7 @@ if not rules.empty:
         size="lift",
         hover_data=["Antecedent", "Consequent", "lift"],
         title="Support vs. Confidence",
-        size_max=35
+        size_max=10
     )
     st.plotly_chart(fig, use_container_width=True)
 
