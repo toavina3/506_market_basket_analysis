@@ -1,6 +1,8 @@
+
 import ast
 import pandas as pd
 import streamlit as st
+import plotly.express as px
 from mlxtend.preprocessing import TransactionEncoder
 from mlxtend.frequent_patterns import apriori, association_rules
 
@@ -21,6 +23,25 @@ def load_rules():
 
 rules, antecedent_items, consequent_items, n = load_rules()
 st.write(f"**Transactions:** {n:,} | **Association rules:** {len(rules):,}")
+
+# Scatter plot
+if not rules.empty:
+    plot_data = rules.copy()
+    plot_data["Antecedent"] = plot_data["antecedents"].apply(lambda x: ", ".join(sorted(x)))
+    plot_data["Consequent"] = plot_data["consequents"].apply(lambda x: ", ".join(sorted(x)))
+    plot_data["Support (%)"] = plot_data["support"] * 100
+    plot_data["Confidence (%)"] = plot_data["confidence"] * 100
+
+    fig = px.scatter(
+        plot_data,
+        x="Support (%)",
+        y="Confidence (%)",
+        size="lift",
+        hover_data=["Antecedent", "Consequent", "lift"],
+        title="Support vs. Confidence",
+        size_max=35
+    )
+    st.plotly_chart(fig, use_container_width=True)
 
 col1, col2 = st.columns(2)
 with col1:
