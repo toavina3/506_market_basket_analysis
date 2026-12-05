@@ -80,6 +80,7 @@ if not rules.empty:
         size_max=15,
         labels={"lift": "Lift"}
     )
+    fig.update_layout(showlegend=True)
 
     st.plotly_chart(fig, use_container_width=True)
 
