@@ -75,8 +75,6 @@ if not rules.empty:
         x="Support (%)",
         y="Confidence (%)",
         size="lift",
-        color="lift",
-        color_continuous_scale="Viridis",
         hover_data=["Antecedent", "Consequent", "lift"],
         title="Support vs. Confidence",
         size_max=15,
